@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>iPhone Calculator</title>
+<style>
+  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body {
+    margin: 0; background: #121212; display: flex;
+    justify-content: center; align-items: center; height: 100vh;
+  }
+  .calculator {
+    width: 320px; background: #000; border-radius: 40px;
+    padding: 20px; box-shadow: 0 20px 50px rgba(0,0,0,0.8);
+    border: 2px solid #222;
+  }
+  .display {
+    color: #fff; font-size: 64px; font-weight: 300;
+    text-align: right; padding: 30px 10px 15px;
+    overflow: hidden; white-space: nowrap;
+  }
+  .buttons {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px;
+  }
+  button {
+    height: 65px; width: 65px; border-radius: 50%; border: none;
+    font-size: 28px; cursor: pointer; transition: filter 0.15s;
+  }
+  button:active { filter: brightness(130%); }
+  .num { background: #333333; color: #fff; }
+  .func { background: #A5A5A5; color: #000; }
+  .op { background: #FF9F0A; color: #fff; font-size: 32px; }
+  .op.active { background: #fff; color: #FF9F0A; }
+  .zero {
+    grid-column: span 2; width: 100%; border-radius: 35px;
+    text-align: left; padding-left: 26px;
+  }
+</style>
+</head>
+<body>
+
+<div class="calculator">
+  <div class="display" id="display">0</div>
+  <div class="buttons">
+    <button class="func" id="clear" onclick="handleClear()">AC</button>
+    <button class="func" onclick="handleSign()">+/-</button>
+    <button class="func" onclick="handlePercent()">%</button>
+    <button class="op" id="div" onclick="handleOp('div', this)">÷</button>
+
+    <button class="num" onclick="inputNum('7')">7</button>
+    <button class="num" onclick="inputNum('8')">8</button>
+    <button class="num" onclick="inputNum('9')">9</button>
+    <button class="op" id="mul" onclick="handleOp('mul', this)">×</button>
+
+    <button class="num" onclick="inputNum('4')">4</button>
+    <button class="num" onclick="inputNum('5')">5</button>
+    <button class="num" onclick="inputNum('6')">6</button>
+    <button class="op" id="sub" onclick="handleOp('sub', this)">−</button>
+
+    <button class="num" onclick="inputNum('1')">1</button>
+    <button class="num" onclick="inputNum('2')">2</button>
+    <button class="num" onclick="inputNum('3')">3</button>
+    <button class="op" id="add" onclick="handleOp('add', this)">+</button>
+
+    <button class="num zero" onclick="inputNum('0')">0</button>
+    <button class="num" onclick="inputNum('.')">.</button>
+    <button class="op" onclick="calculate()">=</button>
+  </div>
+</div>
+
+<script>
+  let current = '0', prev = null, op = null, resetNext = false;
+  const display = document.getElementById('display');
+  const clearBtn = document.getElementById('clear');
+
+  function updateDisplay() {
+    display.innerText = current;
+    display.style.fontSize = current.length > 7 ? '42px' : '64px';
+  }
+
+  function clearActiveOps() {
+    document.querySelectorAll('.op').forEach(b => b.classList.remove('active'));
+  }
+
+  function inputNum(digit) {
+    clearActiveOps();
+    if (resetNext) { current = '0'; resetNext = false; }
+    if (digit === '.') {
+      if (!current.includes('.')) current += '.';
+    } else {
+      if (current === '0') current = digit;
+      else if (current.replace(/[-.]/g, '').length < 9) current += digit;
+    }
+    clearBtn.innerText = 'C';
+    updateDisplay();
+  }
+
+  function handleClear() {
+    if (clearBtn.innerText === 'C') {
+      current = '0'; clearBtn.innerText = 'AC';
+    } else {
+      current = '0'; prev = null; op = null; clearActiveOps();
+    }
+    updateDisplay();
+  }
+
+  function handleSign() {
+    if (current !== '0') {
+      current = current.startsWith('-') ? current.slice(1) : '-' + current;
+      updateDisplay();
+    }
+  }
+
+  function handlePercent() {
+    current = String(parseFloat((parseFloat(current) / 100).toPrecision(8)));
+    updateDisplay();
+  }
+
+  function handleOp(nextOp, btn) {
+    if (op && !resetNext) calculate();
+    prev = parseFloat(current);
+    op = nextOp;
+    resetNext = true;
+    clearActiveOps();
+    btn.classList.add('active');
+  }
+
+  function calculate() {
+    if (!op || prev === null) return;
+    const curr = parseFloat(current);
+    let res = 0;
+    if (op === 'add') res = prev + curr;
+    if (op === 'sub') res = prev - curr;
+    if (op === 'mul') res = prev * curr;
+    if (op === 'div') res = curr === 0 ? 'Error' : prev / curr;
+    current = res === 'Error' ? 'Error' : String(parseFloat(res.toPrecision(8)));
+    prev = null; op = null; resetNext = true;
+    clearActiveOps();
+    updateDisplay();
+  }
+</script>
+</body>
+</html>
